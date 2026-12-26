@@ -12,7 +12,7 @@ app.use(express.json());
 
 // Middleware: Log incoming requests
 app.use((req, res, next) => {
-  console.log(`${req.method} ${req.url}`);
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   next();
 });
 
@@ -51,6 +51,34 @@ app.post("/api/students", (req, res) => {
     status: "success",
     message: "Student created successfully",
     data: newStudent,
+  });
+});
+
+// GET ALL STUDENTS
+app.get("/api/students", (req, res) => {
+  res.status(200).json({
+    status: "success",
+    results: students.length,
+    data: students,
+  });
+});
+
+// GET STUDENT BY ID
+app.get("/api/students/:id", (req, res) => {
+  const studentId = Number(req.params.id);
+
+  const student = students.find((student) => student.id === studentId);
+
+  if (!student) {
+    return res.status(404).json({
+      status: "error",
+      message: "Student not found",
+    });
+  }
+
+  res.status(200).json({
+    status: "success",
+    data: student,
   });
 });
 
