@@ -82,6 +82,74 @@ app.get("/api/students/:id", (req, res) => {
   });
 });
 
+// UPDATE STUDENT
+app.put("/api/students/:id", (req, res) => {
+  const studentId = Number(req.params.id);
+  const { name, email } = req.body;
+
+  // Validate required fields
+  if (!name || !email) {
+    return res.status(400).json({
+      status: "error",
+      message: "Name and email are required",
+    });
+  }
+
+  // Find student index
+  const studentIndex = students.findIndex(
+    (student) => student.id === studentId,
+  );
+
+  // Check if student exists
+  if (studentIndex === -1) {
+    return res.status(404).json({
+      status: "error",
+      message: "Student not found",
+    });
+  }
+
+  // Update student
+  students[studentIndex] = {
+    id: studentId,
+    name,
+    email,
+  };
+
+  // Send response
+  res.status(200).json({
+    status: "success",
+    message: "Student updated successfully",
+    data: students[studentIndex],
+  });
+});
+
+// DELETE STUDENT
+app.delete("/api/students/:id", (req, res) => {
+  const studentId = Number(req.params.id);
+
+  // Find student index
+  const studentIndex = students.findIndex(
+    (student) => student.id === studentId,
+  );
+
+  // Check if student exists
+  if (studentIndex === -1) {
+    return res.status(404).json({
+      status: "error",
+      message: "Student not found",
+    });
+  }
+
+  // Remove student
+  students.splice(studentIndex, 1);
+
+  // Send response
+  res.status(200).json({
+    status: "success",
+    message: "Student deleted successfully",
+  });
+});
+
 // Start server
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
