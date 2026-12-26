@@ -1,29 +1,22 @@
 const express = require("express");
 
 const app = express();
-
 const PORT = 5000;
 
 // Middleware: Parse incoming JSON
 app.use(express.json());
 
-// GET route
-app.get("/", (req, res) => {
-  res.status(200).json({
-    message: "Welcome to Student Management API!",
-    status: "success",
-  });
+// Middleware: Log incoming requests
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.url}`);
+  next();
 });
 
-// POST route
-app.post("/api/students", (req, res) => {
-  const student = req.body;
-
-  console.log(student);
-
-  res.status(201).json({
-    message: "Student created successfully",
-    data: student,
+// Welcome route
+app.get("/", (req, res) => {
+  res.status(200).json({
+    status: "success",
+    message: "Welcome to Student Management API!",
   });
 });
 
