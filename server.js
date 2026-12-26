@@ -36,11 +36,24 @@ app.post("/api/students", (req, res) => {
     });
   }
 
+  // Validate field types and empty strings
+  if (
+    typeof name !== "string" ||
+    typeof email !== "string" ||
+    !name.trim() ||
+    !email.trim()
+  ) {
+    return res.status(400).json({
+      status: "error",
+      message: "Name and email must be valid non-empty strings",
+    });
+  }
+
   // Create student object
   const newStudent = {
     id: nextId++,
-    name,
-    email,
+    name: name.trim(),
+    email: email.trim(),
   };
 
   // Store student
@@ -67,8 +80,17 @@ app.get("/api/students", (req, res) => {
 app.get("/api/students/:id", (req, res) => {
   const studentId = Number(req.params.id);
 
+  // Validate student ID
+  if (!Number.isInteger(studentId) || studentId <= 0) {
+    return res.status(400).json({
+      status: "error",
+      message: "Invalid student ID",
+    });
+  }
+
   const student = students.find((student) => student.id === studentId);
 
+  // Check if student exists
   if (!student) {
     return res.status(404).json({
       status: "error",
@@ -87,11 +109,32 @@ app.put("/api/students/:id", (req, res) => {
   const studentId = Number(req.params.id);
   const { name, email } = req.body;
 
+  // Validate student ID
+  if (!Number.isInteger(studentId) || studentId <= 0) {
+    return res.status(400).json({
+      status: "error",
+      message: "Invalid student ID",
+    });
+  }
+
   // Validate required fields
   if (!name || !email) {
     return res.status(400).json({
       status: "error",
       message: "Name and email are required",
+    });
+  }
+
+  // Validate field types and empty strings
+  if (
+    typeof name !== "string" ||
+    typeof email !== "string" ||
+    !name.trim() ||
+    !email.trim()
+  ) {
+    return res.status(400).json({
+      status: "error",
+      message: "Name and email must be valid non-empty strings",
     });
   }
 
@@ -111,8 +154,8 @@ app.put("/api/students/:id", (req, res) => {
   // Update student
   students[studentIndex] = {
     id: studentId,
-    name,
-    email,
+    name: name.trim(),
+    email: email.trim(),
   };
 
   // Send response
@@ -126,6 +169,14 @@ app.put("/api/students/:id", (req, res) => {
 // DELETE STUDENT
 app.delete("/api/students/:id", (req, res) => {
   const studentId = Number(req.params.id);
+
+  // Validate student ID
+  if (!Number.isInteger(studentId) || studentId <= 0) {
+    return res.status(400).json({
+      status: "error",
+      message: "Invalid student ID",
+    });
+  }
 
   // Find student index
   const studentIndex = students.findIndex(
@@ -147,6 +198,25 @@ app.delete("/api/students/:id", (req, res) => {
   res.status(200).json({
     status: "success",
     message: "Student deleted successfully",
+  });
+});
+
+// Handle malformed JSON and other errors
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  // Handle invalid JSON syntax
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({
+      status: "error",
+      message: "Invalid JSON format",
+    });
+  }
+
+  // Handle unexpected errors
+  res.status(500).json({
+    status: "error",
+    message: "Internal server error",
   });
 });
 
